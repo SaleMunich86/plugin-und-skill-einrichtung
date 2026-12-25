@@ -19,6 +19,7 @@ Vor dem Livegang:
 
 - Platzhalter ersetzen: Firmenname, Inhaber, Adresse, Telefon, E-Mail, USt-IdNr., Hosting-Anbieter und Löschfrist der Server-Protokolle.
 - Leistungen und Werbeaussagen prüfen – sie sind ein Entwurf.
+- Kundenstimmen (`voices` in `src/site.ts`) sind Platzhalter: durch echte, freigegebene Zitate ersetzen oder die Liste leeren – dann verschwindet der Abschnitt.
 - Datenschutzerklärung (`src/components/Datenschutz.tsx`) rechtlich prüfen lassen – sie ist ein Entwurf. Sie stimmt nur, solange die Seite keine Cookies setzt, nichts von fremden Servern lädt und Hosting- und E-Mail-Anbieter Verträge zur Auftragsverarbeitung haben; sitzt einer davon außerhalb der EU, muss das ergänzt werden.
 - Das Kontaktformular öffnet das E-Mail-Programm des Besuchers mit der fertigen Nachricht. Direkter Versand von der Seite braucht einen Server-Endpunkt beim Hoster; dann auch die Datenschutzerklärung anpassen.
 
@@ -28,6 +29,7 @@ Vor dem Livegang:
 | --- | --- |
 | `src/components/Opening.tsx` | Eröffnung: Kinobalken, Wisch-Effekt, Titel, Vorhang-Schnitt, Leitsatz |
 | `src/components/Chapters.tsx` | Leistungen als vier Szenen eines Tages |
+| `src/components/Voices.tsx` | Kundenstimmen; Aufbau nach [Testimonials Section](https://21st.dev/@shaban/components/testimonials-section) von Efferd (21st.dev) |
 | `src/components/Closing.tsx` | Ablauf, Kontakt mit Formular, Fußbereich mit Impressum |
 | `src/components/Datenschutz.tsx` | Datenschutzerklärung (öffnet sich über den Link im Fußbereich) |
 | `src/components/Facade.tsx` | Die gezeichnete Glasfassade (kein Foto) |

@@ -5,6 +5,7 @@ import { Contact, Footer, Process } from './components/Closing'
 import { Datenschutz } from './components/Datenschutz'
 import { Nav } from './components/Nav'
 import { Opening } from './components/Opening'
+import { Voices } from './components/Voices'
 
 export default function App() {
   // Sprungmarken aus der Adresse (z. B. …/#datenschutz) greifen erst, wenn die Seite aufgebaut ist
@@ -25,6 +26,7 @@ export default function App() {
         <Opening />
         <Chapters />
         <Process />
+        <Voices />
         <Contact />
         <Datenschutz />
       </main>

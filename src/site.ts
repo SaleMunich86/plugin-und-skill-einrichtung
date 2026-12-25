@@ -34,6 +34,43 @@ export const audiences = [
   'Kitas und Schulen',
 ]
 
+// Platzhalter – keine echten Kundenstimmen. Vor dem Livegang durch echte, freigegebene Zitate ersetzen
+// oder die Liste leeren (dann verschwindet der Abschnitt).
+export const voices = [
+  {
+    quote: 'Platzhalter: Hier steht die Rückmeldung einer Hausverwaltung – zwei bis drei Sätze in eigenen Worten.',
+    name: 'Vorname Nachname',
+    role: 'Hausverwaltung, Musterstadt',
+  },
+  {
+    quote: 'Platzhalter: Hier steht, was eine Arztpraxis an der täglichen Reinigung schätzt.',
+    name: 'Vorname Nachname',
+    role: 'Arztpraxis, Musterstadt',
+  },
+  {
+    quote:
+      'Platzhalter: Hier steht die Stimme eines Büros – zum Beispiel zu Zuverlässigkeit und festen Ansprechpartnern.',
+    name: 'Vorname Nachname',
+    role: 'Büro, Musterstadt',
+  },
+  {
+    quote: 'Platzhalter: Hier steht die Erfahrung einer Wohnanlage mit dem Hausmeisterservice.',
+    name: 'Vorname Nachname',
+    role: 'Wohnanlage, Musterstadt',
+  },
+  {
+    quote: 'Platzhalter: Hier steht, wie ein Ladenlokal die Glasreinigung erlebt.',
+    name: 'Vorname Nachname',
+    role: 'Ladenlokal, Musterstadt',
+  },
+  {
+    quote:
+      'Platzhalter: Hier steht die Rückmeldung einer Kita oder Schule – gern mit einem konkreten Beispiel aus dem Alltag.',
+    name: 'Vorname Nachname',
+    role: 'Kita, Musterstadt',
+  },
+]
+
 export type Mood = 'dawn' | 'noon' | 'dusk' | 'night'
 
 export const chapters: {
