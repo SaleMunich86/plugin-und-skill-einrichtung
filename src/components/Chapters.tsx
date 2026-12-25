@@ -92,10 +92,11 @@ export function Chapters() {
                 <div className="relative mb-9 aspect-16/10 overflow-hidden rounded-3xl border border-white/10 lg:hidden">
                   <Scene chapter={chapter} index={i} />
                 </div>
-                {/* die Szene wechselt, sobald der Kapiteltext die Bildmitte erreicht */}
+                {/* Gezeigt wird die Szene des letzten Kapiteltexts oberhalb der Bildmitte – so stimmt sie auch nach einem Sprung oder Neuladen */}
                 <motion.div
                   onViewportEnter={() => setActive(i)}
-                  viewport={{ margin: '-49% 0px -49% 0px' }}
+                  onViewportLeave={() => setActive(Math.max(0, i - 1))}
+                  viewport={{ margin: '100000px 0px -50% 0px' }}
                 >
                 <Reveal>
                   <p className="text-xs font-semibold tracking-[0.24em] text-sky uppercase">
