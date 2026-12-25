@@ -1,6 +1,6 @@
 import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { Mail, Phone } from 'lucide-react'
-import { useRef } from 'react'
+import { Mail, Phone, Send } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { site, steps } from '../site'
 import { Facade } from './Facade'
 import { Mark, Reveal, SectionHead } from './ui'
@@ -60,16 +60,16 @@ export function Contact() {
         <div className="absolute inset-0 bg-[radial-gradient(75%_65%_at_50%_55%,rgb(4_7_13/.88),rgb(4_7_13/.42))]" />
       </motion.div>
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 py-28 text-center">
-        <Reveal>
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-14 px-6 py-28 lg:grid-cols-[1.15fr_1fr]">
+        <Reveal className="text-center lg:text-left">
           <p className="text-xs font-semibold tracking-[0.24em] text-sky uppercase">Kontakt</p>
-          <h2 className="font-display mx-auto mt-5 max-w-4xl text-[clamp(2.6rem,7vw,5.75rem)] leading-none text-white">
+          <h2 className="font-display mx-auto mt-5 max-w-4xl text-[clamp(2.6rem,7vw,5.75rem)] leading-none text-white lg:mx-0 lg:text-[clamp(3rem,5vw,4.75rem)]">
             Sprechen wir über <span className="text-sky italic">Ihr Gebäude.</span>
           </h2>
-          <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-slate-200">
+          <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-slate-200 lg:mx-0">
             Ein Anruf oder eine kurze Nachricht genügt. Wir melden uns zeitnah bei Ihnen zurück.
           </p>
-          <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <div className="mt-10 flex flex-wrap justify-center gap-4 lg:justify-start">
             <a
               href={site.phone.href}
               className="inline-flex min-h-13 items-center gap-3 rounded-full bg-sky px-8 text-lg font-semibold text-ink transition-colors duration-200 hover:bg-white"
@@ -84,8 +84,77 @@ export function Contact() {
             </a>
           </div>
         </Reveal>
+        <Reveal delay={0.15}>
+          <ContactForm />
+        </Reveal>
       </div>
     </section>
+  )
+}
+
+// Eingaben gehören kodiert in die Adresse, sonst könnte ein „&“ weitere E-Mail-Kopfzeilen einschleusen
+function mailto(name: string, phone: string, message: string) {
+  const body = `${message}\n\n${name}${phone ? `\nTelefon: ${phone}` : ''}`.replace(/\r?\n/g, '\r\n')
+  return `mailto:${site.email}?subject=${encodeURIComponent(`Anfrage über die Website – ${name}`)}&body=${encodeURIComponent(body)}`
+}
+
+if (import.meta.env.DEV) {
+  console.assert(mailto('A&cc=x@y.de', '', 'Hallo?\nWelt').split(/[?&]/).length === 3, 'mailto-Kodierung')
+}
+
+const label = 'mt-5 block text-sm font-semibold text-slate-200 first:mt-0'
+const field =
+  'mt-2 block w-full rounded-xl border border-white/40 bg-white/5 px-4 py-3 text-base text-white transition-colors duration-200 hover:border-white/70'
+
+function ContactForm() {
+  const [opened, setOpened] = useState(false)
+  return (
+    <form
+      // shortcut: öffnet das E-Mail-Programm des Besuchers, statt selbst zu senden; direkter Versand braucht einen Server-Endpunkt, sobald das Hosting feststeht
+      onSubmit={(e) => {
+        e.preventDefault()
+        const data = new FormData(e.currentTarget)
+        window.location.href = mailto(String(data.get('name')), String(data.get('phone')), String(data.get('message')))
+        setOpened(true)
+      }}
+      className="rounded-3xl border border-white/15 bg-ink/80 p-6 text-left backdrop-blur-md sm:p-8"
+    >
+      <label htmlFor="kontakt-name" className={label}>
+        Name
+      </label>
+      <input id="kontakt-name" name="name" required maxLength={80} autoComplete="name" className={field} />
+      <label htmlFor="kontakt-telefon" className={label}>
+        Telefon <span className="font-normal text-slate-400">(optional)</span>
+      </label>
+      <input id="kontakt-telefon" name="phone" type="tel" maxLength={30} autoComplete="tel" className={field} />
+      <label htmlFor="kontakt-nachricht" className={label}>
+        Ihr Anliegen
+      </label>
+      {/* Manche E-Mail-Programme kürzen sehr lange vorbereitete Nachrichten */}
+      <textarea id="kontakt-nachricht" name="message" required maxLength={1200} rows={4} className={field} />
+      <button
+        type="submit"
+        className="mt-7 inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-full bg-sky px-8 text-lg font-semibold text-ink transition-colors duration-200 hover:bg-white"
+      >
+        Anfrage senden <Send className="size-5" aria-hidden="true" />
+      </button>
+      <p className="mt-4 text-sm leading-relaxed text-slate-400">
+        Öffnet Ihr E-Mail-Programm mit der fertigen Nachricht. Ihre Angaben nutzen wir nur für Ihre Anfrage – mehr in
+        der{' '}
+        <a href="#datenschutz" className="text-sky underline underline-offset-4 hover:text-white">
+          Datenschutzerklärung
+        </a>
+        .
+      </p>
+      <p role="status" className="text-sm leading-relaxed text-slate-200">
+        {opened && (
+          <span className="mt-4 block rounded-xl border border-sky/40 bg-sky/10 p-4">
+            Ihr E-Mail-Programm sollte sich jetzt öffnen – bitte dort auf „Senden“ tippen. Öffnet sich nichts? Dann
+            erreichen Sie uns unter {site.phone.label} oder {site.email}.
+          </span>
+        )}
+      </p>
+    </form>
   )
 }
 
@@ -132,8 +201,13 @@ export function Footer() {
           </p>
         </div>
       </div>
-      <p className="border-t border-white/10 px-6 py-6 text-center text-sm text-slate-400">
-        © {year} {site.name}
+      <p className="flex flex-wrap items-center justify-center gap-x-6 border-t border-white/10 px-6 py-3 text-sm text-slate-400">
+        <span>
+          © {year} {site.name}
+        </span>
+        <a href="#datenschutz" className="flex min-h-11 items-center hover:text-white">
+          Datenschutzerklärung
+        </a>
       </p>
     </footer>
   )

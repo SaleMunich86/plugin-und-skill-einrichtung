@@ -1,10 +1,16 @@
 import { MotionConfig } from 'framer-motion'
+import { useEffect } from 'react'
 import { Chapters } from './components/Chapters'
 import { Contact, Footer, Process } from './components/Closing'
+import { Datenschutz } from './components/Datenschutz'
 import { Nav } from './components/Nav'
 import { Opening } from './components/Opening'
 
 export default function App() {
+  // Sprungmarken aus der Adresse (z. B. …/#datenschutz) greifen erst, wenn die Seite aufgebaut ist
+  useEffect(() => {
+    if (location.hash) location.replace(location.hash)
+  }, [])
   return (
     // reducedMotion="user": wer im System "Bewegung reduzieren" einstellt, bekommt ruhige Übergänge
     <MotionConfig reducedMotion="user">
@@ -20,6 +26,7 @@ export default function App() {
         <Chapters />
         <Process />
         <Contact />
+        <Datenschutz />
       </main>
       <Footer />
     </MotionConfig>

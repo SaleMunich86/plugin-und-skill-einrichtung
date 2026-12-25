@@ -10,6 +10,9 @@ export const site = {
   phone: { label: '0000 000 00 00', href: 'tel:+490000000000' },
   email: 'info@ihre-domain.de',
   vatId: 'DE000000000',
+  // Für die Datenschutzerklärung – beim Hosting-Anbieter erfragen
+  hoster: 'Name und Sitz Ihres Hosting-Anbieters',
+  logRetention: '00 Tagen',
 }
 
 export const hero = {

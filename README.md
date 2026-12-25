@@ -17,9 +17,10 @@ Alle Texte und Firmendaten stehen in `src/site.ts`. Der Seitentitel steht zusät
 
 Vor dem Livegang:
 
-- Platzhalter ersetzen: Firmenname, Inhaber, Adresse, Telefon, E-Mail, USt-IdNr.
+- Platzhalter ersetzen: Firmenname, Inhaber, Adresse, Telefon, E-Mail, USt-IdNr., Hosting-Anbieter und Löschfrist der Server-Protokolle.
 - Leistungen und Werbeaussagen prüfen – sie sind ein Entwurf.
-- Datenschutzerklärung ergänzen (hängt vom Hosting ab).
+- Datenschutzerklärung (`src/components/Datenschutz.tsx`) rechtlich prüfen lassen – sie ist ein Entwurf. Sie stimmt nur, solange die Seite keine Cookies setzt, nichts von fremden Servern lädt und Hosting- und E-Mail-Anbieter Verträge zur Auftragsverarbeitung haben; sitzt einer davon außerhalb der EU, muss das ergänzt werden.
+- Das Kontaktformular öffnet das E-Mail-Programm des Besuchers mit der fertigen Nachricht. Direkter Versand von der Seite braucht einen Server-Endpunkt beim Hoster; dann auch die Datenschutzerklärung anpassen.
 
 ## Aufbau
 
@@ -27,7 +28,8 @@ Vor dem Livegang:
 | --- | --- |
 | `src/components/Opening.tsx` | Eröffnung: Kinobalken, Wisch-Effekt, Titel, Vorhang-Schnitt, Leitsatz |
 | `src/components/Chapters.tsx` | Leistungen als vier Szenen eines Tages |
-| `src/components/Closing.tsx` | Ablauf, Kontakt, Fußbereich mit Impressum |
+| `src/components/Closing.tsx` | Ablauf, Kontakt mit Formular, Fußbereich mit Impressum |
+| `src/components/Datenschutz.tsx` | Datenschutzerklärung (öffnet sich über den Link im Fußbereich) |
 | `src/components/Facade.tsx` | Die gezeichnete Glasfassade (kein Foto) |
 
 Schriften und Grafiken liegen im Projekt; die Seite lädt nichts von fremden Servern.
