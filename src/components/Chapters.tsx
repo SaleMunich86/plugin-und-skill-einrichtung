@@ -1,50 +1,29 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Check } from 'lucide-react'
-import { useState } from 'react'
-import { chapters, type Mood } from '../site'
-import { Facade } from './Facade'
-import { Reveal, SectionHead } from './ui'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { chapters, servicesIntro } from '../site'
+import { easeOut, eyebrow } from './style'
+import { CheckList, Reveal, Rise, SectionHead } from './ui'
 
 type Chapter = (typeof chapters)[number]
 
-// Himmel und Lichtquelle je Tageszeit
-const skies: Record<Mood, { sky: string; glow: string }> = {
-  dawn: {
-    sky: 'linear-gradient(180deg, #223a63 0%, #b97f6c 68%, #f3c998 100%)',
-    glow: 'radial-gradient(circle at 20% 72%, rgb(255 226 180 / .9), transparent 26%)',
-  },
-  noon: {
-    sky: 'linear-gradient(180deg, #2f86cc 0%, #a8d8f5 100%)',
-    glow: 'radial-gradient(circle at 78% 14%, rgb(255 255 255 / .95), transparent 22%)',
-  },
-  dusk: {
-    sky: 'linear-gradient(180deg, #131b38 0%, #70455a 64%, #e59a5c 100%)',
-    glow: 'radial-gradient(circle at 82% 76%, rgb(255 190 120 / .85), transparent 26%)',
-  },
-  night: {
-    sky: 'linear-gradient(180deg, #03060d 0%, #0b1930 100%)',
-    glow: 'radial-gradient(circle at 24% 16%, rgb(226 240 255 / .9), transparent 7%)',
-  },
-}
-
-// Szenenbild: dasselbe Gebäude, jedes Mal in anderem Licht
-function Scene({ chapter, index }: { chapter: Chapter; index: number }) {
-  const s = skies[chapter.mood]
+// Szenenbild: Foto des Leistungsbereichs mit Nummer und Namen
+function Scene({ chapter, index, lazy }: { chapter: Chapter; index: number; lazy?: boolean }) {
   return (
-    <div className="absolute inset-0" style={{ background: s.sky }} aria-hidden="true">
-      <div className="absolute inset-0" style={{ background: s.glow }} />
-      {chapter.mood === 'night' && <div className="snow absolute inset-0" />}
-      <Facade
-        mood={chapter.mood}
-        pane={[2.4, 3.5]}
-        count={120}
-        className="absolute right-[9%] bottom-0 h-[66%] w-[54%] rounded-t-md"
+    <div className="absolute inset-0 bg-ink">
+      <img
+        src={chapter.image}
+        alt={chapter.alt}
+        loading={lazy ? 'lazy' : undefined}
+        className="absolute inset-0 size-full object-cover"
       />
-      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(4_7_13/.7),transparent_40%)]" />
-      <p className="absolute top-6 left-7 text-sm font-semibold tracking-[0.2em] text-white tabular-nums">
-        {chapter.time} Uhr
+      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(3_8_24/.7),transparent_45%)]" />
+      <p className="absolute top-5 left-5 rounded-full bg-white px-4 py-2 text-xs font-bold tracking-[0.18em] text-ink uppercase max-lg:hidden">
+        {chapter.service}
       </p>
-      <p className="font-display absolute bottom-2 left-7 text-[7.5rem] leading-none text-white/90">
+      <p
+        aria-hidden="true"
+        className="font-display absolute bottom-2 left-6 text-[4.5rem] leading-none text-white lg:text-[6rem]"
+      >
         {String(index + 1).padStart(2, '0')}
       </p>
     </div>
@@ -53,20 +32,38 @@ function Scene({ chapter, index }: { chapter: Chapter; index: number }) {
 
 export function Chapters() {
   const [active, setActive] = useState(0)
+  // Kapiteltexte oberhalb der Bildmitte; gezeigt wird der unterste davon – unabhängig davon, in welcher Reihenfolge der Browser die Wechsel meldet
+  const above = useRef(new Set<number>())
+  const mark = (i: number, on: boolean) => {
+    if (on) above.current.add(i)
+    else above.current.delete(i)
+    setActive(Math.max(0, ...above.current))
+  }
   const reduce = useReducedMotion()
-  return (
-    <section id="leistungen" className="grain relative bg-ink">
-      <div className="relative z-10 mx-auto max-w-6xl px-6 py-28 md:py-36">
-        <SectionHead
-          eyebrow="Leistungen"
-          title="Ein Tag in Ihrem Gebäude."
-          text="Vier Szenen, ein Team: So begleiten wir Ihr Objekt vom frühen Morgen bis in die Nacht."
-        />
+  // Das Szenenfenster dreht sich leicht mit, während die Kapitel vorbeiziehen
+  const ref = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const rotateY = useTransform(scrollYProgress, [0, 1], [7, -7])
+  const rotateX = useTransform(scrollYProgress, [0, 1], [-3, 3])
 
-        <div className="mt-16 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
+  // Am großen Bildschirm die Fotos vorab laden, damit der Szenenwechsel nicht auf ein Bild wartet
+  useEffect(() => {
+    if (!matchMedia('(min-width: 64rem)').matches) return
+    for (const chapter of chapters) new Image().src = chapter.image
+  }, [])
+
+  return (
+    <section id="leistungen" ref={ref} className="relative bg-white">
+      <div className="relative z-10 mx-auto max-w-6xl px-6 py-28 md:py-36">
+        <SectionHead eyebrow="Leistungen" title="Unsere Leistungen auf einen Blick." text={servicesIntro} />
+
+        <div className="mt-16 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
           {/* Großes Szenenfenster bleibt stehen, während die Kapitel vorbeiziehen */}
           <div className="hidden lg:block">
-            <div className="sticky top-[calc(50svh-17.5rem)] aspect-4/5 max-h-[35rem] overflow-hidden rounded-[2rem] border border-white/10">
+            <motion.div
+              className="sticky top-[calc(50svh-14rem)] aspect-4/3 overflow-hidden rounded-[2rem] shadow-[0_50px_90px_-35px_rgb(12_47_120/0.55)]"
+              style={reduce ? undefined : { rotateY, rotateX, transformPerspective: 1200 }}
+            >
               <AnimatePresence initial={false}>
                 <motion.div
                   key={active}
@@ -75,47 +72,50 @@ export function Chapters() {
                   animate={{ clipPath: 'inset(0 0% 0 0)' }}
                   // die alte Szene bleibt liegen, bis die neue darübergewischt ist
                   exit={{ opacity: 0.99 }}
-                  transition={{ duration: reduce ? 0 : 0.9, ease: [0.65, 0, 0.35, 1] }}
+                  transition={{ duration: reduce ? 0 : 0.8, ease: [0.65, 0, 0.35, 1] }}
                 >
-                  <Scene chapter={chapters[active]} index={active} />
+                  {/* die neue Szene fährt beim Hereinwischen leicht heran */}
+                  <motion.div
+                    className="absolute inset-0"
+                    initial={{ scale: 1.14 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 1.3, ease: easeOut }}
+                  >
+                    <Scene chapter={chapters[active]} index={active} />
+                  </motion.div>
                 </motion.div>
               </AnimatePresence>
-            </div>
+            </motion.div>
           </div>
 
           <div>
             {chapters.map((chapter, i) => (
               <article
                 key={chapter.service}
-                className="border-t border-white/10 py-14 first:border-t-0 lg:flex lg:min-h-[82svh] lg:flex-col lg:justify-center lg:border-t-0 lg:py-10"
+                className="border-t border-ink/10 py-14 first:border-t-0 lg:flex lg:min-h-[70svh] lg:flex-col lg:justify-center lg:border-t-0 lg:py-10"
               >
-                <div className="relative mb-9 aspect-16/10 overflow-hidden rounded-3xl border border-white/10 lg:hidden">
-                  <Scene chapter={chapter} index={i} />
-                </div>
+                <Reveal className="relative mb-9 aspect-4/3 overflow-hidden rounded-3xl shadow-[0_30px_60px_-30px_rgb(12_47_120/0.55)] lg:hidden">
+                  <Scene chapter={chapter} index={i} lazy />
+                </Reveal>
                 {/* Gezeigt wird die Szene des letzten Kapiteltexts oberhalb der Bildmitte – so stimmt sie auch nach einem Sprung oder Neuladen */}
                 <motion.div
-                  onViewportEnter={() => setActive(i)}
-                  onViewportLeave={() => setActive(Math.max(0, i - 1))}
+                  onViewportEnter={() => mark(i, true)}
+                  onViewportLeave={() => mark(i, false)}
                   viewport={{ margin: '100000px 0px -50% 0px' }}
                 >
-                <Reveal>
-                  <p className="text-xs font-semibold tracking-[0.24em] text-sky uppercase">
-                    <span className="tabular-nums lg:hidden">{chapter.time} Uhr · </span>
-                    {chapter.service}
-                  </p>
-                  <h3 className="font-display mt-4 text-[clamp(2rem,4vw,3.25rem)] leading-[1.05] text-white">
-                    {chapter.title}
+                  <Reveal>
+                    <p className={eyebrow}>{chapter.label}</p>
+                  </Reveal>
+                  <h3
+                    aria-label={chapter.service}
+                    className="font-display mt-4 text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.08] text-ink"
+                  >
+                    <Rise text={chapter.service} />
                   </h3>
-                  <p className="mt-5 max-w-lg text-lg leading-relaxed text-slate-300">{chapter.text}</p>
-                  <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-                    {chapter.items.map((item) => (
-                      <li key={item} className="flex items-start gap-3 text-slate-200">
-                        <Check className="mt-1 size-4 shrink-0 text-sky" aria-hidden="true" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </Reveal>
+                  <Reveal delay={0.1}>
+                    <p className="mt-5 max-w-lg text-lg leading-relaxed text-slate-600">{chapter.text}</p>
+                  </Reveal>
+                  <CheckList items={chapter.items} />
                 </motion.div>
               </article>
             ))}

@@ -1,16 +1,24 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-display: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #070b14;
-  --color-navy: #0f172a;
-  --color-paper: #f5f7fa;
-  /* Akzent: "sky" auf dunklem Grund, "deep" auf hellem Grund */
-  --color-sky: #7dd3fc;
-  --color-deep: #0369a1;
-  --color-warm: #f6c177;
+  /* Farben aus dem Logo */
+  --color-ink: #0a0a0a; /* Schriftzug */
+  --color-azure: #2f74ff; /* Blau der Unterzeile – nur für Flächen und große Schrift (4,2:1 auf Weiß) */
+  --color-deep: #2468f2; /* dasselbe Blau, dunkel genug für kleine Schrift und Knöpfe (4,8:1) */
+  --color-neon: #4dff00; /* helles Grün des V – nur für Flächen */
+  --color-mint: #24f8a7; /* S */
+  --color-aqua: #22ccc1; /* S */
+}
+
+:root {
+  /* Verlauf vom V zum S des Logos, für Flächen */
+  --brand: linear-gradient(100deg, #4dff00, #24f8a7 36%, #22ccc1 58%, #2f74ff);
+  /* derselbe Verlauf, dunkel genug für große Schrift auf Weiß (mindestens 3,8:1) */
+  --brand-text: linear-gradient(100deg, #1b9600, #0b8f9c 50%, #2f74ff);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
@@ -18,8 +26,8 @@ html {
 }
 
 body {
-  background: var(--color-ink);
-  color: #e2e8f0;
+  background: #fff;
+  color: #334155;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -29,23 +37,29 @@ section[id] {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-sky);
+  outline: 3px solid var(--color-deep);
   outline-offset: 3px;
   border-radius: 6px;
 }
-.light :focus-visible {
-  outline-color: var(--color-deep);
+
+/* Überschriften: kräftig und eng gesetzt wie der Schriftzug im Logo */
+.font-display {
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
-/* Filmkorn über dunklen Flächen */
-.grain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.09;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Schrift im Logo-Verlauf */
+.text-brand {
+  background-image: var(--brand-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (forced-colors: active) {
+  .text-brand {
+    background: none;
+    color: CanvasText;
+  }
 }
 
 /* Grauschleier: fleckiger Schmutzfilm, den der Abzieher im Eröffnungsbild wegwischt */
@@ -56,7 +70,43 @@ section[id] {
   background-size: cover;
 }
 
-/* Lichtreflex, der langsam über die Glasfassade wandert */
+/* Farbwolken in den Logofarben, die langsam über die weiße Fläche treiben */
+.aurora > span {
+  position: absolute;
+  width: 44vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.2;
+  will-change: transform;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.aurora > :nth-child(1) {
+  top: -18vmax;
+  left: -12vmax;
+  background: var(--color-neon);
+}
+.aurora > :nth-child(2) {
+  top: 8%;
+  right: -16vmax;
+  background: var(--color-aqua);
+  animation-duration: 23s;
+  animation-delay: -6s;
+}
+.aurora > :nth-child(3) {
+  bottom: -24vmax;
+  left: 28%;
+  background: var(--color-azure);
+  animation-duration: 27s;
+  animation-delay: -11s;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(9vmax, 6vmax, 0) scale(1.18);
+  }
+}
+
+/* Lichtreflex, der langsam über das Startfoto wandert */
 @keyframes sweep {
   from {
     transform: translateX(-120%);
@@ -66,53 +116,59 @@ section[id] {
   }
 }
 .sweep {
-  animation: sweep 12s linear infinite;
+  animation: sweep 9s linear infinite;
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
+/* Lichtreflex, der beim Überfahren einmal über den Knopf läuft */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .shine:hover::after {
+    transform: translateX(120%);
+    transition: transform 0.6s var(--ease-out);
   }
-}
-.marquee {
-  animation: marquee 38s linear infinite;
-}
-.marquee-wrap:hover .marquee {
-  animation-play-state: paused;
 }
 
-/* Schneefall: drei unterschiedlich große Punktraster, damit kein Muster entsteht */
-@keyframes snow {
+/* Drehung für das Siegel und den Farbrand der Formularkarte */
+@keyframes turn {
   to {
-    background-position:
-      0 262px,
-      40px 406px,
-      120px 229px;
+    transform: rotate(360deg);
   }
 }
-.snow {
-  background-image:
-    radial-gradient(circle, rgb(255 255 255 / 0.9) 1.5px, transparent 2px),
-    radial-gradient(circle, rgb(255 255 255 / 0.6) 1.2px, transparent 1.7px),
-    radial-gradient(circle, rgb(255 255 255 / 0.75) 2px, transparent 2.6px);
-  background-size:
-    97px 131px,
-    151px 173px,
-    233px 199px;
-  background-position:
-    0 0,
-    40px 60px,
-    120px 30px;
-  animation: snow 12s linear infinite;
+.turn {
+  animation: turn 22s linear infinite;
+}
+
+/* Farbrand: ein Verlaufsrad dreht sich hinter der weißen Karte, sichtbar bleibt nur der Rand */
+.ring-brand {
+  position: relative;
+  overflow: hidden;
+}
+.ring-brand::before {
+  content: '';
+  position: absolute;
+  inset: -75%;
+  background: conic-gradient(#4dff00, #24f8a7, #22ccc1, #2f74ff, #22ccc1, #24f8a7, #4dff00);
+  animation: turn 9s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  .aurora > span,
   .sweep,
-  .marquee,
-  .snow {
+  .turn,
+  .ring-brand::before {
     animation: none;
   }
 }

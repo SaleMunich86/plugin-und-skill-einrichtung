@@ -4,9 +4,9 @@ import { site } from '../site'
 export function Datenschutz() {
   return (
     // Bleibt ausgeblendet, bis ein Link auf #datenschutz zeigt – wie eine eigene Unterseite
-    <section id="datenschutz" className="light hidden bg-paper text-slate-700 target:block">
-      <div className="mx-auto max-w-3xl px-6 py-24 leading-relaxed [&_h3]:mt-10 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-navy [&_p]:mt-3">
-        <h2 className="font-display text-[clamp(2.4rem,5.4vw,4.25rem)] leading-[1.02] text-navy">
+    <section id="datenschutz" className="hidden border-t border-ink/10 bg-white text-slate-700 target:block">
+      <div className="mx-auto max-w-3xl px-6 py-24 leading-relaxed [&_h3]:mt-10 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-ink [&_p]:mt-3">
+        <h2 className="font-display text-[clamp(2.4rem,5.4vw,4.25rem)] leading-[1.05] text-ink">
           Datenschutzerklärung
         </h2>
         <p className="text-sm text-slate-600">Stand: Dezember 2026</p>
@@ -29,14 +29,17 @@ export function Datenschutz() {
         <h3>3. Cookies, Analyse und Drittanbieter</h3>
         <p>
           Diese Website setzt keine Cookies und nutzt keine Analyse- oder Werbedienste. Schriften und alle weiteren
-          Inhalte liegen auf unserem eigenen Webspace; es werden keine Inhalte von Drittanbietern geladen.
+          Inhalte liegen auf unserem eigenen Webspace; es werden keine Inhalte von Drittanbietern geladen. Links zu
+          WhatsApp, Google und unserem Kundenportal führen erst nach einem Klick zu diesen Anbietern.
         </p>
 
-        <h3>4. Kontakt per Formular, E-Mail oder Telefon</h3>
+        <h3>4. Kontakt per Formular, E-Mail, Telefon oder WhatsApp</h3>
         <p>
           Das Kontaktformular überträgt keine Daten an unseren Webserver. Es erstellt aus Ihren Angaben eine E-Mail in
           Ihrem eigenen E-Mail-Programm, die Sie selbst absenden. Wenn Sie uns schreiben oder anrufen, verarbeiten wir
-          Ihre Angaben (Name, Kontaktdaten, Inhalt der Anfrage), um Ihr Anliegen zu bearbeiten.
+          Ihre Angaben (Name, Kontaktdaten, Inhalt der Anfrage), um Ihr Anliegen zu bearbeiten. Schreiben Sie uns über WhatsApp, verarbeitet
+          zusätzlich der Anbieter des Dienstes (WhatsApp Ireland Limited) Ihre Daten nach seinen eigenen
+          Datenschutzbestimmungen.
         </p>
         <p>
           Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit es um ein Angebot oder einen Vertrag geht, sonst
@@ -68,7 +71,7 @@ export function Datenschutz() {
 
         <a
           href="#kontakt"
-          className="mt-10 inline-flex min-h-11 items-center font-semibold text-deep underline underline-offset-4 hover:text-navy"
+          className="mt-10 inline-flex min-h-11 items-center font-semibold text-deep underline underline-offset-4 hover:text-ink"
         >
           Zurück zum Kontakt
         </a>
